@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tambah Transaksi</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+
+<body>
+    <div class="container mt-4">
+        <h1>Tambah Transaksi</h1>
+        <form method="POST" action="/tambah_transaksi" id="transaksiForm">
+            {{ form.csrf_token }}
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% if category == 'error_id_ada' %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ message }}
+                        </div>
+                    {% elif category == 'error' %}
+                        <div class="alert alert-danger" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="form-group">
+                <label for="id_customer">{{ form.id_customer.label }}</label>
+                {{ form.id_customer(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                <label for="id_user">{{ form.id_user.label }}</label>
+                {{ form.id_user(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                <label for="tgl_masuk">{{ form.tgl_masuk.label }}</label>
+                <input type="date" class="form-control" name="{{ form.tgl_masuk.name }}" id="{{ form.tgl_masuk.id }}">
+            </div>
+
+            <div class="form-group">
+                <label for="tgl_keluar">{{ form.tgl_keluar.label }}</label>
+                <input type="date" class="form-control" name="{{ form.tgl_keluar.name }}" id="{{ form.tgl_keluar.id }}">
+            </div>
+
+            <div class="form-group">
+                <label for="pelayanan">{{ form.pelayanan.label }}</label>
+                <select class="form-control" id="pelayanan" name="{{ form.pelayanan.name }}">
+                    <option value="setrika">Setrika</option>
+                    <option value="cuci">Cuci</option>
+                    <option value="cuci+setrika">Cuci + Setrika</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="antarJemput">{{ form.antarJemput.label }}</label>
+                <select class="form-control" id="antarJemput" name="{{ form.antarJemput.name }}">
+                    <option value="antar">Antar</option>
+                    <option value="jemput">Jemput</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="berat">{{ form.berat.label }}</label>
+                {{ form.berat(class="form-control") }}
+            </div>
+
+            <div class="form-group">
+                <label for="harga_per_kg">{{ form.harga_per_kg.label }}</label>
+                <input type="text" class="form-control" name="{{ form.harga_per_kg.name }}" id="harga_per_kg" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="total_harga">{{ form.total_harga.label }}</label>
+                <input type="text" class="form-control" name="{{ form.total_harga.name }}" id="total_harga" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="status">{{ form.status.label }}</label>
+                <select class="form-control" id="status" name="{{ form.status.name }}">
+                    <option value="on process">On Process</option>
+                    <option value="selesai">Selesai</option>
+                </select>
+            </div>
+
+            <div class="container mb-5">
+                <button type="button" class="btn btn-primary" id="hitungTotal">Hitung Total</button>
+                <button type="submit" class="btn btn-success">Tambah</button>
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Back Home</a>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#pelayanan, #transaksiForm input[name="berat"]').change(function () {
+                updateHargaPerKg();
+            });
+
+            $('#hitungTotal').click(function () {
+                updateHargaPerKg();
+            });
+
+            function updateHargaPerKg() {
+                var pelayanan = $('#pelayanan').val();
+                var berat = $('#transaksiForm input[name="berat"]').val();
+                var hargaPerKg;
+
+                switch (pelayanan) {
+                    case 'setrika':
+                        hargaPerKg = 2000;
+                        break;
+                    case 'cuci':
+                        hargaPerKg = 3000;
+                        break;
+                    case 'cuci+setrika':
+                        hargaPerKg = 4000;
+                        break;
+                    default:
+                        hargaPerKg = 0;
+                }
+
+                $('#harga_per_kg').val(hargaPerKg);
+                var totalHarga = hargaPerKg * berat;
+                $('#total_harga').val(totalHarga);
+            }
+        });
+    </script>
+</body>
+
+</html>

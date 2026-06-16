@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Daftar Pelanggan</title>
+</head>
+<body>
+    <h1>Daftar Pelanggan</h1>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID Pelanggan</th>
+                <th>Nama</th>
+                <th>Phone</th>
+                <th>Alamat</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for customer in customers %}
+            <tr>
+                <td>{{ customer.id_customer }}</td>
+                <td>{{ customer.nama }}</td>
+                <td>{{ customer.phone }}</td>
+                <td>{{ customer.alamat }}</td>
+                <td>
+                    <a href="{{ url_for('update_cust', user_id=customer.id_customer) }}">Edit</a> |
+                    <a href="{{ url_for('delete_cust', user_id=customer.id_customer) }}">Hapus</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <a href="{{ url_for('create_cust') }}">Tambah Pelanggan Baru</a>
+</body>
+</html>
